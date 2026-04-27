@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Outdoor DX aggregates field amateur radio activations worldwide — POTA, SOTA, IOTA, WWFF and more, all in one unified stream.">
+    <title>Outdoor DX — Field Radio Aggregator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy:         #0a1628;
+            --forest-deep:  #060d09;
+            --forest:       #0d2218;
+            --green-dark:   #0f2a1a;
+            --green:        #1a3d2b;
+            --green-light:  #2d5a3d;
+            --amber:        #e8960a;
+            --amber-light:  #f5b83d;
+            --cream:        #f7f4ef;
+            --white:        #ffffff;
+            --text:         #1e2b20;
+            --text-muted:   #5a6b62;
+            --border:       #dde5de;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text);
+            background: var(--cream);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            position: absolute;
+            inset: 0 0 auto 0;
+            z-index: 50;
+            padding: 1.5rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+        }
+        .nav-logo em { font-style: normal; color: var(--amber-light); }
+
+        .nav-call {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        /* ── HERO ────────────────────────────────────── */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(180deg,
+                #08111f 0%,
+                #0b1a2e 25%,
+                #0c1f24 55%,
+                #0d2218 80%,
+                #0f2a1a 100%
+            );
+        }
+
+        .hero-stars {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from { opacity: var(--a1, 0.2); transform: scale(1); }
+            to   { opacity: var(--a2, 0.9); transform: scale(1.4); }
+        }
+
+        /* horizon amber glow */
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 45%;
+            background: radial-gradient(ellipse 90% 80% at 50% 110%,
+                rgba(232,150,10,0.20) 0%,
+                transparent 65%
+            );
+            pointer-events: none;
+        }
+
+        .hero-scene {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            width: 100%;
+            height: clamp(150px, 22vw, 340px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: #fff;
+            padding: 1.5rem 1.5rem;
+            padding-bottom: clamp(175px, 26vw, 375px);
+            max-width: 800px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(232,150,10,0.10);
+            border: 1px solid rgba(232,150,10,0.32);
+            color: var(--amber-light);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 0.35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 2rem;
+        }
+        .hero-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--amber-light);
+            animation: blink 1.8s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245,184,61,0.5); }
+            50%       { opacity: 0.6; box-shadow: 0 0 0 5px rgba(245,184,61,0); }
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.8rem, 8.5vw, 6.5rem);
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+        }
+        .hero-title em { font-style: italic; color: var(--amber-light); }
+
+        .hero-sub {
+            font-size: clamp(0.95rem, 2.4vw, 1.18rem);
+            color: rgba(255,255,255,0.68);
+            max-width: 520px;
+            margin: 0 auto 2.75rem;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        .hero-scroll {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-decoration: none;
+            animation: float 2.6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(8px); }
+        }
+
+        /* ── SHARED SECTION STYLES ───────────────────── */
+        .section { padding: 5.5rem 1.5rem; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .eyebrow {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-bottom: 0.7rem;
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.85rem, 4vw, 2.75rem);
+            color: var(--green-dark);
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-lead {
+            font-size: 1.02rem;
+            color: var(--text-muted);
+            line-height: 1.82;
+            max-width: 600px;
+        }
+
+        /* ── ABOUT SECTION ───────────────────────────── */
+        .about { background: var(--white); }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4.5rem;
+            align-items: center;
+        }
+
+        .about-text .section-lead + .section-lead { margin-top: 1rem; }
+
+        /* Live feed mockup */
+        .feed-card {
+            background: linear-gradient(145deg, var(--forest) 0%, var(--green) 100%);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            box-shadow: 0 24px 64px rgba(13,34,24,0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: rgba(255,255,255,0.45);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 0.15rem;
+        }
+
+        .live-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #4ade80;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .live-tag::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .act-row {
+            background: rgba(255,255,255,0.055);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 0.6rem;
+            padding: 0.65rem 0.9rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .act-tag {
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            padding: 0.18rem 0.5rem;
+            border-radius: 0.28rem;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .act-tag.pota { background: rgba(74,222,128,0.14); color: #4ade80; }
+        .act-tag.sota { background: rgba(96,165,250,0.14); color: #60a5fa; }
+        .act-tag.iota { background: rgba(251,191,36,0.14); color: #fbbf24; }
+        .act-tag.wwff { background: rgba(248,113,113,0.14); color: #f87171; }
+        .act-tag.wwbota { background: rgba(134,178,90,0.16); color: #8ab258; }
+
+        .act-info { overflow: hidden; }
+        .act-call {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .act-ref {
+            color: rgba(255,255,255,0.42);
+            font-size: 0.72rem;
+            margin-top: 0.08rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .act-freq {
+            text-align: right;
+            color: var(--amber-light);
+            font-size: 0.77rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ── PROGRAMS SECTION ────────────────────────── */
+        .programs { background: var(--cream); }
+
+        .programs-intro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: end;
+            margin-bottom: 3rem;
+        }
+
+        .prog-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .prog-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.75rem;
+            transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
+        }
+        .prog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 52px rgba(15,42,26,0.11);
+            border-color: rgba(232,150,10,0.28);
+        }
+
+        .prog-icon {
+            width: 44px; height: 44px;
+            border-radius: 0.7rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .prog-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--green-dark);
+            margin-bottom: 0.2rem;
+        }
+        .prog-full {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+        }
+        .prog-card p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+
+        /* ── AUTHOR SECTION ──────────────────────────── */
+        .author {
+            background: var(--forest);
+            color: #fff;
+        }
+        .author .eyebrow { color: var(--amber); }
+
+        .author-wrap {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .author-avatar {
+            width: 88px; height: 88px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--amber) 0%, var(--green-light) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(232,150,10,0.30), 0 0 0 7px rgba(232,150,10,0.09);
+        }
+
+        .author-call {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+        }
+        .author-bio {
+            color: rgba(255,255,255,0.62);
+            font-size: 1rem;
+            line-height: 1.85;
+            max-width: 580px;
+        }
+        .author-bio strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+
+        /* ── FOOTER ──────────────────────────────────── */
+        footer {
+            background: var(--forest-deep);
+            color: rgba(255,255,255,0.3);
+            text-align: center;
+            padding: 2rem 1.5rem;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+        footer strong { color: rgba(255,255,255,0.55); font-weight: 500; }
+        footer a { color: var(--amber); text-decoration: none; }
+
+        /* ── RESPONSIVE ──────────────────────────────── */
+        @media (max-width: 900px) {
+            .prog-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .programs-intro {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav { padding: 1.1rem 1.25rem; }
+            .nav-logo { font-size: 1.15rem; }
+
+            .section { padding: 4rem 1.25rem; }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            .feed-card { order: -1; }
+
+            .author-wrap {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .author-call { font-size: 1.75rem; }
+        }
+
+        @media (max-width: 540px) {
+            .prog-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-title { line-height: 1.12; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ──────────────────────────────────── -->
+<header>
+    <nav class="nav">
+        <a href="#top" class="nav-logo">Outdoor<em>DX</em></a>
+        <span class="nav-call">EA1HET</span>
+    </nav>
+</header>
+
+<!-- ── HERO ───────────────────────────────────────── -->
+<section class="hero" id="top">
+
+    <div class="hero-stars" id="stars"></div>
+
+    <div class="hero-content">
+        <div class="hero-badge">Field Radio Aggregator</div>
+
+        <h1 class="hero-title">
+            Every <em>signal</em><br>finds its place
+        </h1>
+
+        <p class="hero-sub">
+            Outdoor DX brings together all field radio activations in one unified stream — so you always know who's on the air from the wild.
+        </p>
+
+        <a href="#about" class="hero-scroll" aria-label="Scroll to learn more">
+            Discover
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 3.5v11M4 10l5 5 5-5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Field landscape with radio operator -->
+    <svg class="hero-scene"
+         viewBox="0 0 1440 320"
+         preserveAspectRatio="xMidYMax slice"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+        <defs>
+            <linearGradient id="mtn-far" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a3040"/>
+                <stop offset="100%" stop-color="#0d2218"/>
+            </linearGradient>
+            <linearGradient id="mtn-near" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f2a1a"/>
+                <stop offset="100%" stop-color="#09160a"/>
+            </linearGradient>
+            <radialGradient id="horiz-glow" cx="55%" cy="100%" r="55%">
+                <stop offset="0%" stop-color="#e8960a" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#e8960a" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+
+        <!-- Horizon amber glow -->
+        <ellipse cx="780" cy="235" rx="680" ry="90" fill="url(#horiz-glow)"/>
+
+        <!-- Far mountains -->
+        <path d="M0,245
+                 L55,205 L100,220 L175,175 L240,200 L310,160
+                 L385,188 L460,148 L530,172 L605,143
+                 L680,168 L755,138 L830,162 L910,135
+                 L985,162 L1060,138 L1140,168 L1220,148
+                 L1310,172 L1390,150 L1440,162
+                 L1440,320 L0,320Z"
+              fill="url(#mtn-far)" opacity="0.85"/>
+
+        <!-- Near mountains / hills -->
+        <path d="M0,278
+                 L80,245 L185,268 L295,218 L415,262
+                 L530,225 L645,268 L760,220 L875,264
+                 L990,228 L1105,268 L1220,235 L1345,268
+                 L1440,248 L1440,320 L0,320Z"
+              fill="url(#mtn-near)"/>
+
+        <!-- Foreground / ground -->
+        <path d="M0,298 Q360,288 720,300 Q1080,312 1440,298 L1440,320 L0,320Z"
+              fill="#060d09"/>
+
+        <!-- Pine trees — left cluster -->
+        <g fill="#06100a">
+            <polygon points="22,298 36,262 50,298"/>
+            <polygon points="25,286 36,254 47,286"/>
+            <rect x="33" y="298" width="5" height="10"/>
+
+            <polygon points="50,300 66,260 82,300"/>
+            <polygon points="53,287 66,252 79,287"/>
+            <rect x="63" y="300" width="6" height="10"/>
+
+            <polygon points="82,300 95,268 108,300"/>
+            <polygon points="84,290 95,261 106,290"/>
+            <rect x="92" y="300" width="5" height="9"/>
+
+            <polygon points="4,302 15,274 26,302"/>
+            <polygon points="6,294 15,267 24,294"/>
+            <rect x="12" y="302" width="5" height="8"/>
+        </g>
+
+        <!-- Pine trees — right cluster -->
+        <g fill="#06100a">
+            <polygon points="1360,298 1374,260 1388,298"/>
+            <polygon points="1363,285 1374,252 1385,285"/>
+            <rect x="1371" y="298" width="5" height="10"/>
+
+            <polygon points="1388,300 1404,256 1420,300"/>
+            <polygon points="1391,286 1404,248 1417,286"/>
+            <rect x="1401" y="300" width="6" height="10"/>
+
+            <polygon points="1420,302 1432,272 1444,302"/>
+            <polygon points="1422,292 1432,264 1442,292"/>
+            <rect x="1429" y="302" width="5" height="9"/>
+        </g>
+
+        <!-- Additional scattered pines -->
+        <g fill="#06100a" opacity="0.75">
+            <polygon points="220,295 232,268 244,295"/>
+            <polygon points="222,287 232,261 242,287"/>
+            <rect x="229" y="295" width="5" height="8"/>
+
+            <polygon points="1180,294 1193,264 1206,294"/>
+            <polygon points="1183,284 1193,256 1203,284"/>
+            <rect x="1190" y="294" width="5" height="8"/>
+        </g>
+
+        <!-- ── RADIO OPERATOR ──────────────────────── -->
+        <g transform="translate(848, 252)">
+
+            <!-- Antenna mast / telescoping pole -->
+            <line x1="0" y1="2" x2="0" y2="-80"
+                  stroke="#7aaa55" stroke-width="1.3" stroke-linecap="round"/>
+
+            <!-- Guy lines (subtle) -->
+            <line x1="0" y1="-60" x2="-22" y2="4"
+                  stroke="#5a8040" stroke-width="0.6" opacity="0.5"/>
+            <line x1="0" y1="-60" x2="22" y2="4"
+                  stroke="#5a8040" stroke-width="0.6" opacity="0.5"/>
+
+            <!-- Yagi boom (horizontal) -->
+            <line x1="-30" y1="-70" x2="30" y2="-70"
+                  stroke="#a0c078" stroke-width="1.1"/>
+            <!-- Yagi elements -->
+            <line x1="-22" y1="-76" x2="-22" y2="-64"
+                  stroke="#90b068" stroke-width="0.9"/>
+            <line x1="-4"  y1="-74" x2="-4"  y2="-66"
+                  stroke="#90b068" stroke-width="0.9"/>
+            <line x1="14"  y1="-72" x2="14"  y2="-68"
+                  stroke="#90b068" stroke-width="0.9"/>
+            <line x1="26"  y1="-73" x2="26"  y2="-67"
+                  stroke="#90b068" stroke-width="0.9"/>
+
+            <!-- Animated signal rings from antenna tip -->
+            <circle cx="-30" cy="-70" r="2" fill="none"
+                    stroke="#e8960a" stroke-width="0.9" opacity="0">
+                <animate attributeName="r"       values="2;32"   dur="2.8s" repeatCount="indefinite" begin="0s"/>
+                <animate attributeName="opacity" values="0.7;0"  dur="2.8s" repeatCount="indefinite" begin="0s"/>
+            </circle>
+            <circle cx="-30" cy="-70" r="2" fill="none"
+                    stroke="#e8960a" stroke-width="0.9" opacity="0">
+                <animate attributeName="r"       values="2;32"   dur="2.8s" repeatCount="indefinite" begin="0.93s"/>
+                <animate attributeName="opacity" values="0.7;0"  dur="2.8s" repeatCount="indefinite" begin="0.93s"/>
+            </circle>
+            <circle cx="-30" cy="-70" r="2" fill="none"
+                    stroke="#e8960a" stroke-width="0.9" opacity="0">
+                <animate attributeName="r"       values="2;32"   dur="2.8s" repeatCount="indefinite" begin="1.86s"/>
+                <animate attributeName="opacity" values="0.7;0"  dur="2.8s" repeatCount="indefinite" begin="1.86s"/>
+            </circle>
+
+            <!-- Mast base / tripod feet -->
+            <line x1="0" y1="2" x2="-12" y2="10" stroke="#5a8040" stroke-width="1.1"/>
+            <line x1="0" y1="2" x2="12"  y2="10" stroke="#5a8040" stroke-width="1.1"/>
+            <line x1="-12" y1="10" x2="12" y2="10" stroke="#5a8040" stroke-width="1.1"/>
+
+            <!-- Operator silhouette (seated, keying) -->
+            <!-- Head -->
+            <circle cx="-18" cy="-8" r="5.5" fill="#060d09"/>
+            <!-- Headset -->
+            <path d="M-23,-11 Q-26,-15 -22,-18 Q-18,-21 -14,-18 Q-10,-15 -13,-11"
+                  stroke="#060d09" stroke-width="1.2" fill="none"/>
+            <!-- Torso -->
+            <path d="M-18,-2 L-18,14" stroke="#060d09" stroke-width="4" stroke-linecap="round"/>
+            <!-- Right arm (keying/holding radio) -->
+            <path d="M-18,4 L-6,8" stroke="#060d09" stroke-width="3" stroke-linecap="round"/>
+            <!-- Left arm -->
+            <path d="M-18,4 L-30,7" stroke="#060d09" stroke-width="3" stroke-linecap="round"/>
+            <!-- Legs -->
+            <path d="M-18,14 L-25,24 L-16,24" stroke="#060d09" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M-18,14 L-12,22" stroke="#060d09" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Portable table -->
+            <rect x="-6" y="6" width="22" height="12" rx="1.5" fill="#07130a"/>
+            <!-- Radio on table (small box) -->
+            <rect x="-3" y="8"  width="8"  height="5"  rx="1" fill="#0d2218"/>
+            <rect x="-1" y="9.5" width="3" height="2"  rx="0.4" fill="#1a4a2a"/>
+            <!-- Logbook -->
+            <rect x="8"  y="8"  width="6"  height="7"  rx="0.5" fill="#2a1a06" opacity="0.7"/>
+
+            <!-- Feeder cable from radio to mast -->
+            <path d="M6,11 Q4,6 0,2" stroke="#405530" stroke-width="0.7" fill="none"/>
+        </g>
+
+        <!-- Small campfire glow near operator (optional warmth) -->
+        <ellipse cx="818" cy="300" rx="6" ry="2.5" fill="#e8960a" opacity="0.12"/>
+
+    </svg>
+</section>
+
+<!-- ── ABOUT ───────────────────────────────────────── -->
+<section class="section about" id="about">
+    <div class="container">
+        <div class="about-grid">
+
+            <!-- Text -->
+            <div class="about-text">
+                <p class="eyebrow">What is Outdoor DX</p>
+                <h2 class="section-title">Every activation,<br>one place</h2>
+                <p class="section-lead">
+                    Outdoor DX is a unified aggregator for amateur radio field activations. Whether someone is operating from a national park, a mountaintop, an island, or a nature reserve, Outdoor DX surfaces it in real time — making it effortless to find who's in the field and work them.
+                </p>
+                <p class="section-lead" style="margin-top:1rem;">
+                    The amateur radio community runs dozens of programs for operating <em>in the field</em>. Each has its own spotting clusters and communities scattered across the web. Outdoor DX ties them all together so operators and hunters alike have a single, reliable stream to follow.
+                </p>
+            </div>
+
+            <!-- Live feed mockup -->
+            <div class="feed-card">
+                <div class="feed-header">
+                    <span>Live activations</span>
+                    <span class="live-tag">Live</span>
+                </div>
+                <div class="act-row">
+                    <span class="act-tag pota">POTA</span>
+                    <div class="act-info">
+                        <div class="act-call">EA2/JA-0042</div>
+                        <div class="act-ref">Parque Natural Bardenas Reales</div>
+                    </div>
+                    <div class="act-freq">14.244 MHz</div>
+                </div>
+                <div class="act-row">
+                    <span class="act-tag sota">SOTA</span>
+                    <div class="act-info">
+                        <div class="act-call">EA1/LE-036</div>
+                        <div class="act-ref">Peña Trevinca — 2127 m</div>
+                    </div>
+                    <div class="act-freq">145.500 FM</div>
+                </div>
+                <div class="act-row">
+                    <span class="act-tag iota">IOTA</span>
+                    <div class="act-info">
+                        <div class="act-call">EU-004</div>
+                        <div class="act-ref">Canary Islands Group</div>
+                    </div>
+                    <div class="act-freq">7.085 MHz</div>
+                </div>
+                <div class="act-row">
+                    <span class="act-tag wwff">WWFF</span>
+                    <div class="act-info">
+                        <div class="act-call">EAFF-0072</div>
+                        <div class="act-ref">Parque Natural Sierra Nevada</div>
+                    </div>
+                    <div class="act-freq">10.118 MHz</div>
+                </div>
+                <div class="act-row">
+                    <span class="act-tag wwbota">WWBOTA</span>
+                    <div class="act-info">
+                        <div class="act-call">EA-0114</div>
+                        <div class="act-ref">Bunker de Punta Herminia</div>
+                    </div>
+                    <div class="act-freq">14.310 MHz</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── PROGRAMS ────────────────────────────────────── -->
+<section class="section programs" id="programs">
+    <div class="container">
+
+        <div class="programs-intro">
+            <div>
+                <p class="eyebrow">Supported programs</p>
+                <h2 class="section-title">All field programs,<br>under one roof</h2>
+            </div>
+            <p class="section-lead">
+                From mountain summits to tropical islands, Outdoor DX aggregates activations from all major field award programs — and keeps growing.
+            </p>
+        </div>
+
+        <div class="prog-grid">
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#e8f5e9;">🌲</div>
+                <h3>POTA</h3>
+                <div class="prog-full">Parks on the Air</div>
+                <p>Operating from national parks, forests, and protected areas. One of the fastest-growing field programs worldwide, with thousands of references across every continent.</p>
+            </div>
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#e3f2fd;">⛰️</div>
+                <h3>SOTA</h3>
+                <div class="prog-full">Summits on the Air</div>
+                <p>Amateur radio from mountaintops. A global program that combines the challenge of hiking with the thrill of portable radio operation.</p>
+            </div>
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#fff8e1;">🏝️</div>
+                <h3>IOTA</h3>
+                <div class="prog-full">Islands on the Air</div>
+                <p>Activations from islands across every ocean and sea. One of the most popular DX award programs, with hundreds of rare and sought-after references.</p>
+            </div>
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#fce4ec;">🌿</div>
+                <h3>WWFF</h3>
+                <div class="prog-full">World Wide Flora &amp; Fauna</div>
+                <p>Operating from nature reserves and protected habitats to raise awareness for wildlife conservation. Active in dozens of countries worldwide.</p>
+            </div>
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#eef3e8;">🏰</div>
+                <h3>WWBOTA</h3>
+                <div class="prog-full">World Wide Bunkers on the Air</div>
+                <p>Operating from historical military bunkers, fortifications, and defensive structures. A growing program that blends radio with the exploration of military heritage sites.</p>
+            </div>
+
+            <div class="prog-card">
+                <div class="prog-icon" style="background:#e0f7fa;">📡</div>
+                <h3>&amp; More</h3>
+                <div class="prog-full">Always expanding</div>
+                <p>Outdoor DX continuously adds support for national and regional field programs — wherever radio operators take their rigs into the wild, we follow.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── AUTHOR ──────────────────────────────────────── -->
+<section class="section author" id="author">
+    <div class="container">
+        <div class="author-wrap">
+
+            <div class="author-avatar" aria-hidden="true">EA</div>
+
+            <div>
+                <p class="eyebrow">About the author</p>
+                <div class="author-call">EA1HET</div>
+                <p class="author-bio">
+                    Outdoor DX was conceived and built by <strong>EA1HET</strong>, a licensed amateur radio operator with a passion for field operating and the communities that have grown around it.<br><br>
+                    The idea was born from a simple frustration: there was no single place to see, at a glance, all the operators currently active in the field across different programs. <strong>POTA spots, SOTA alerts, IOTA activity, WWFF references</strong> — each lived in its own corner of the internet, requiring hunters to juggle multiple tabs and clusters.<br><br>
+                    Outdoor DX changes that. One stream, all programs, all the time. The goal is straightforward: make it easy for operators and hunters to find each other, wherever they happen to be on the map.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────── -->
+<footer>
+    <p><strong>Outdoor DX</strong> &mdash; Field Radio Aggregator</p>
+    <p style="margin-top:0.4rem;">
+        Built with <span style="color:var(--amber);">&#9829;</span> by
+        <a href="https://ea1het.com">EA1HET</a>
+    </p>
+    <p style="margin-top:0.75rem;">
+        <a href="https://outdoordx.com">outdoordx.com</a>
+        &nbsp;&middot;&nbsp;
+        <a href="https://outdoordx.net">outdoordx.net</a>
+        &nbsp;&middot;&nbsp;
+        <a href="https://outdoordx.org">outdoordx.org</a>
+    </p>
+</footer>
+
+<!-- Star field generator -->
+<script>
+(function () {
+    var container = document.getElementById('stars');
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 130; i++) {
+        var el = document.createElement('div');
+        el.className = 'star';
+        var size  = (Math.random() * 1.8 + 0.4).toFixed(1);
+        var x     = (Math.random() * 100).toFixed(2);
+        var y     = (Math.random() * 72).toFixed(2);
+        var a1    = (Math.random() * 0.35 + 0.08).toFixed(2);
+        var a2    = (Math.random() * 0.50 + 0.45).toFixed(2);
+        var dur   = (Math.random() * 3.5 + 1.8).toFixed(1);
+        var delay = (Math.random() * 5).toFixed(1);
+        el.style.cssText =
+            'width:' + size + 'px;' +
+            'height:' + size + 'px;' +
+            'left:' + x + '%;' +
+            'top:' + y + '%;' +
+            '--a1:' + a1 + ';' +
+            '--a2:' + a2 + ';' +
+            '--d:' + dur + 's;' +
+            '--delay:' + delay + 's;';
+        frag.appendChild(el);
+    }
+    container.appendChild(frag);
+}());
+</script>
+
+</body>
+</html>
