@@ -1,2 +1,1 @@
-# outdoordx_org
-Outdoor DX
+# outdoordx.org
