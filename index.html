@@ -422,6 +422,45 @@
         }
         .author-bio strong { color: rgba(255,255,255,0.9); font-weight: 600; }
 
+        /* ── API CTA ─────────────────────────────────── */
+        .api-cta { background: var(--cream); }
+
+        .api-cta-inner {
+            background: var(--green-dark);
+            border-radius: 1.25rem;
+            padding: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2.5rem;
+        }
+
+        .api-cta-inner .eyebrow { color: var(--amber); }
+        .api-cta-inner .section-title { color: #fff; margin-bottom: 0.85rem; }
+        .api-cta-inner .section-lead { color: rgba(255,255,255,0.58); }
+
+        .api-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: var(--amber);
+            color: var(--forest-deep);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            padding: 0.85rem 1.75rem;
+            border-radius: 0.6rem;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .api-btn:hover {
+            background: var(--amber-light);
+            transform: translateY(-2px);
+        }
+
         /* ── FOOTER ──────────────────────────────────── */
         footer {
             background: var(--forest-deep);
@@ -447,6 +486,13 @@
         }
 
         @media (max-width: 768px) {
+            .api-cta-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 2.25rem 1.75rem;
+                gap: 2rem;
+            }
+
             .nav { padding: 1.1rem 1.25rem; }
             .nav-logo { font-size: 1.15rem; }
 
@@ -829,6 +875,27 @@
                 </p>
             </div>
 
+        </div>
+    </div>
+</section>
+
+<!-- ── API CTA ─────────────────────────────────────── -->
+<section class="section api-cta">
+    <div class="container">
+        <div class="api-cta-inner">
+            <div class="api-cta-text">
+                <p class="eyebrow">For developers</p>
+                <h2 class="section-title">Build on Outdoor DX</h2>
+                <p class="section-lead">
+                    Access the full activity stream programmatically. The Outdoor DX API provides real-time and historical field activation data across all supported programs — ready to integrate into your app, tool, or dashboard.
+                </p>
+            </div>
+            <a href="https://outdoordx.net" class="api-btn">
+                Explore the API
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
         </div>
     </div>
 </section>
